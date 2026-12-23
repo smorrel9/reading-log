@@ -2,6 +2,8 @@
 
 A private library and book journal that runs as a page in Claude. Your books sit on a wall of covers, grouped by the month you finished them. Open one and it has its own page for thoughts, quotes and pictures.
 
+**This is an early version.** If setup trips you up or something looks wrong, [open an issue](https://github.com/smorrel9/reading-log/issues) and say what happened.
+
 There are no star ratings, goals or streaks. It is a place to keep what you read and what you thought about it.
 
 ![The library, with sample books](screenshots/library.png)
