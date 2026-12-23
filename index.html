@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading log</title>
+<meta name="claude:search" content="A private library and book journal. Covers fill a wall by the month each book was finished; opening one gives a page in that book's own color for dated thoughts, quotes and pasted pictures. Warm white with serif titles. Also known as a reading tracker, book log, reading journal or bookshelf.">
+<style>
+:root{color-scheme:light;--ground:#FFFBF4;--ink:#2B2622;--soft:#6E655D;--line:#EDE3D5;--sheet:#FFFEFC;--wash:#F6EDDF;--tint:#3d4652;--display:"Iowan Old Style","Palatino Nova",Palatino,Georgia,serif;--body:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:500 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:500;letter-spacing:-.015em;margin:0;line-height:1.12;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.in{max-width:1280px;margin:0 auto;padding-inline:clamp(16px,4vw,44px)}
+.pill{background:var(--ink);color:var(--ground);border-radius:999px;padding:0 20px;min-height:44px;font-weight:600;font-size:15px;white-space:nowrap}
+.pill:hover{background:#4A423B}.pill:disabled{opacity:.35;cursor:default}
+.quiet{min-height:44px;padding:0 12px;color:var(--soft);font-weight:600;font-size:15px;border-radius:999px;white-space:nowrap}
+.quiet:hover:not(:disabled){color:var(--ink);background:var(--wash)}
+.quiet:disabled{opacity:.4;cursor:default}
+#state{font-size:14px;color:var(--soft)}
+#state.bad{color:#A3322A;font-weight:600}
+.nav .st.bad{background:#fff;color:#A3322A;font-weight:600;border-radius:999px;padding:4px 12px}
+#toside{display:none}
+
+/* Top row */
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:20px 18px}
+#top h1{font-size:clamp(2.2rem,5vw,3.2rem)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+
+/* Covers */
+.cover{display:block;position:relative;aspect-ratio:2/3;border-radius:3px 6px 6px 3px;overflow:hidden;background:var(--c);box-shadow:0 1px 2px rgba(54,36,16,.25),0 12px 22px -8px rgba(54,36,16,.42)}
+.cover img{position:relative;width:100%;height:100%;object-fit:cover;display:block}.cover img[data-miss]{visibility:hidden}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.22) 0,rgba(0,0,0,.16) 2.5%,rgba(255,255,255,.1) 5%,transparent 9%);border-radius:inherit}
+.cover b{position:absolute;inset:0;padding:16% 12%;color:#fff;font:500 clamp(.95rem,1.5vw,1.2rem)/1.18 var(--display);overflow:hidden;overflow-wrap:anywhere}
+
+/* Reading now */
+#now{background:#F6E9D6}
+#now .in{padding-block:clamp(24px,3.4vw,40px) clamp(28px,4vw,46px)}
+#now h2,#shelf h2{font-size:1.7rem}
+#nowlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:26px 36px;margin-top:18px}
+.now{display:grid;grid-template-columns:clamp(112px,12vw,158px) minmax(0,1fr);gap:20px;align-items:end;max-width:520px}
+.now h3{font-size:1.4rem}.now h3 button{font:inherit;letter-spacing:inherit}.now h3 button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.now p{color:#5F554B;font-size:15px;margin-top:3px}
+.now .said{font:500 1.02rem/1.42 var(--display);color:var(--ink);margin-top:10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.now .pill{margin-top:14px}
+.now .cover{transition:transform .2s}.now .cover:hover{transform:translateY(-3px)}
+
+/* Shelf */
+#shelf{padding-block:clamp(26px,3.6vw,42px) 40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+#tabs{display:flex;flex-wrap:wrap;gap:2px;margin-left:-12px}
+#tabs button{min-height:44px;padding:0 13px;border-radius:999px;font:500 1.35rem/1 var(--display);color:var(--soft)}
+#tabs button:hover{background:var(--wash)}
+#tabs button[aria-pressed=true]{color:var(--ink);background:var(--wash)}
+#find{margin-left:auto;width:min(280px,100%);height:44px;border:1px solid #978876;border-radius:999px;background:var(--sheet);padding:0 18px;font-size:16px}
+#find::placeholder{color:var(--soft)}
+#ask{margin-top:14px;padding:6px 6px 6px 18px;background:#EAF1E4;border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 14px;font-size:15px}
+#rw{margin-top:18px;padding-top:10px;border-top:1px solid #E6DACA;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 14px;font-size:15px}
+#rw[hidden]{display:none}#rw button{color:var(--ink);margin-left:-10px}
+#ask button{color:var(--ink)}#ask button:hover{background:#D9E5CF}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:22px clamp(16px,2vw,28px);margin-top:14px}
+#years{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;margin-top:14px}#years[hidden]{display:none}#years small{font-size:14px;color:var(--soft)}
+.book{display:flex;flex-direction:column}
+.book .m{height:34px;font:500 1.15rem/30px var(--display);white-space:nowrap}
+.book .cover{transition:transform .2s,box-shadow .2s}
+.book:hover .cover{transform:translateY(-4px);box-shadow:0 2px 3px rgba(54,36,16,.25),0 20px 28px -10px rgba(54,36,16,.5)}
+.book strong{font-weight:600;font-size:15px;line-height:1.3;margin-top:11px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.book small{font-size:14px;line-height:1.35;color:var(--soft);margin-top:2px}
+.book .n{color:var(--ink);font-weight:600}
+.empty{grid-column:1/-1;padding:44px 0;font:500 1.3rem/1.4 var(--display);color:var(--soft)}
+footer.in{padding-block:6px 60px;color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between}
+
+/* One book */
+#band{background:var(--tint);color:#fff}
+#band .in{padding-block:10px clamp(26px,3.4vw,42px);display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:clamp(26px,4.5vw,60px)}
+#band :focus-visible{outline-color:#fff}
+.nav{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-bottom:clamp(8px,2vw,22px)}
+.nav .quiet{color:#fff;margin-left:-12px}.nav .quiet:hover:not(:disabled){background:rgba(255,255,255,.16);color:#fff}
+.nav .st{margin-left:auto;font-size:14px}
+#bt{grid-column:2;align-self:end}
+#btitle,.book strong,.now h3{overflow-wrap:anywhere}
+#bt h1{font-size:clamp(2rem,4.4vw,3.25rem);line-height:1.06}
+#bt .by{font-size:1.1rem;margin-top:10px}
+#bt .ser{margin-top:2px;font-size:15px}
+#take{display:block;width:100%;max-width:40rem;margin-top:18px;border:0;border-bottom:1px solid rgba(255,255,255,.45);background:none;resize:none;color:#fff;font:italic 500 1.25rem/1.4 var(--display);padding:4px 0 8px;overflow:hidden;border-radius:0}
+#take::placeholder{color:rgba(255,255,255,.82)}
+#cols{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:clamp(26px,4.5vw,60px);align-items:start;padding-bottom:70px}
+#side{margin-top:-205px}
+#side .cover{box-shadow:0 2px 4px rgba(0,0,0,.3),0 26px 44px -14px rgba(30,18,6,.6)}
+#facts{margin-top:22px;display:grid;gap:15px}
+#facts fieldset{border:0;margin:0;padding:0}
+#facts legend,#facts label.f{font-size:14px;font-weight:600;color:var(--soft);padding:0;margin-bottom:5px;display:block}
+.field{width:100%;height:44px;border:1px solid #978876;border-radius:10px;background:var(--sheet);padding:0 12px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:14px;color:var(--soft);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #978876;background:var(--sheet);font-size:15px}
+.chips button:hover{background:var(--wash)}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--ground);font-weight:600}
+#more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px;color:var(--soft)}
+#more summary:hover{color:var(--ink)}
+#more>div{display:grid;gap:12px;padding-bottom:6px}
+#more .quiet{justify-self:start;margin-left:-12px}
+
+/* Journal */
+#journal{padding-top:clamp(20px,2.6vw,32px);max-width:46rem}
+#write{background:var(--sheet);border-radius:18px;box-shadow:0 1px 2px rgba(74,52,28,.08),0 16px 40px rgba(74,52,28,.11);padding:20px 22px 12px;transition:box-shadow .2s}
+#write.over{box-shadow:0 0 0 3px var(--tint)}
+.prose{display:block;width:100%;border:0;background:none;resize:none;outline:0;padding:0;font:500 1.2rem/1.62 var(--display);overflow:hidden}
+.prose::placeholder{color:var(--soft)}
+#new{min-height:118px}
+.quote .prose{font-style:italic;font-size:1.32rem;line-height:1.5}
+.quote{position:relative}
+.quote::before{content:"\201C";font:500 3.6rem/1 var(--display);color:var(--tint);display:block;height:30px;margin:0 0 4px -4px}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.act .pill{margin-left:auto}
+.act .quiet:first-child{margin-left:-12px}
+.act .quiet[aria-pressed=true]{background:var(--wash);color:var(--ink)}
+.pics{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.pics:empty{display:none}
+.pic{position:relative;border-radius:10px;overflow:hidden;background:var(--wash);max-width:100%}
+.pic>button{display:block}
+.pic img{display:block;width:auto;height:auto;max-width:100%;max-height:440px}
+#write .pic img{max-height:150px;width:auto}
+.pic .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;background:rgba(30,22,14,.78);color:#fff;font-size:20px;line-height:44px;text-align:center}
+.wait{padding:18px 22px;color:var(--soft);font-size:15px}
+.entry{padding:26px 0 14px;border-bottom:1px solid var(--line)}
+.entry .prose{border-radius:6px}
+.entry .prose:focus{box-shadow:0 0 0 8px var(--sheet),0 0 0 9px #DCCFBC;background:var(--sheet)}
+.entry time{font-size:14px;color:var(--soft);margin-right:auto}
+.entry .row{display:flex;align-items:center;margin-top:8px;min-height:44px}
+.links{display:grid;gap:2px;margin-top:8px;font-size:15px}
+.links a{color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere;min-height:44px;display:inline-flex;align-items:center}
+#none{padding:30px 0;font:500 1.12rem/1.5 var(--display);color:var(--soft)}
+
+/* Dialogs */
+dialog{border:0;padding:0;color:var(--ink);background:var(--sheet);border-radius:24px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 34px 90px rgba(54,36,16,.35)}
+dialog::backdrop{background:rgba(54,40,26,.42)}
+dialog>form,dialog>div{padding:26px 28px 22px}
+dialog h2{font-size:1.8rem}
+dialog .sub{color:var(--soft);margin-top:4px}
+#addf{display:grid;gap:14px}
+#addf label.f,#addf legend{font-size:14px;font-weight:600;margin-bottom:5px;display:block;padding:0}
+#addf fieldset{border:0;padding:0;margin:0}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.foot .quiet{margin-left:-12px}
+.line{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.line .cover{width:44px;box-shadow:0 1px 4px rgba(54,36,16,.35)}.line .cover b{font-size:7px;padding:4px}
+.line span{font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#show{background:none;box-shadow:none;width:auto;max-width:96vw;border-radius:0}
+#show img{display:block;max-width:96vw;max-height:92dvh;cursor:zoom-out}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--ground);border-radius:999px;padding:4px 8px 4px 20px;display:flex;align-items:center;gap:8px;z-index:60;font-size:15px;max-width:calc(100vw - 24px);box-shadow:0 12px 34px rgba(43,38,34,.3)}
+#toast button{min-height:44px;padding:0 14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+@media(hover:hover){.entry .row .quiet{opacity:0;transition:opacity .15s}.entry:hover .row .quiet,.entry:focus-within .row .quiet{opacity:1}}
+@media(max-width:860px){
+ #band .in,#cols{grid-template-columns:minmax(0,1fr)}
+ #band .in{grid-template-columns:clamp(96px,27vw,170px) minmax(0,1fr);column-gap:20px;align-items:end}
+ #bandcover{display:block!important}
+ #take{font-size:1.12rem;margin-top:12px}
+ #toside{display:block;margin-left:0}#side{scroll-margin-top:0}
+ #side{margin-top:0;order:2;padding-top:26px}#side>.cover{display:none}
+ #facts{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+}
+@media(max-width:600px){
+ #top{padding-block:14px 12px}.tools{gap:4px;width:100%;margin-left:0}#top #state{margin-right:auto}
+ #ask{padding:10px 16px 4px}#ask button{margin-left:-12px}
+ #nowlist{grid-template-columns:minmax(0,1fr)}
+ #wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
+ .book .m{font-size:1rem;height:28px;line-height:26px}
+ .book strong{font-size:14px;margin-top:8px}.book small{font-size:13px}
+ .cover b{font-size:.82rem}
+ #find{margin-left:0;width:100%}
+ #write{padding:16px 16px 10px}
+ .line{grid-template-columns:44px minmax(0,1fr)}.line .chips,.line>.quiet{grid-column:2}
+ dialog>form,dialog>div{padding:20px 18px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<div id="home">
+<header class="in" id="top"><h1>Reading log</h1><div class="tools"><span id="state" role="status">Opening your library…</span><button class="quiet" id="undo" type="button" disabled>Undo</button><button class="pill" id="addb" type="button" disabled>Add a book</button></div></header>
+<section id="now" hidden><div class="in"><h2>Reading now</h2><div id="nowlist"></div></div></section>
+<section class="in" id="shelf"><div class="bar"><div id="tabs" role="group" aria-label="Choose a shelf"></div><input id="find" type="search" placeholder="Find a book or a thought" aria-label="Find a book or a thought"></div>
+<div id="ask" hidden><span></span><button class="quiet" type="button" id="askgo">Choose formats</button></div>
+<div id="years" hidden><div class="chips" role="group" aria-label="Choose a year"></div><small>Newest first</small></div>
+<div id="wall"></div></section>
+<footer class="in"><span>Imported books are copied in. Nothing you write here is sent anywhere.<span id="kept"></span></span><button class="quiet" id="showbin" type="button">Removed</button></footer>
+</div>
+
+<div id="book" hidden>
+<div id="band"><div class="in"><div class="nav"><button class="quiet" id="back" type="button">‹ Library</button><span class="st" id="state2" role="status"></span><button class="quiet" id="toside" type="button">Details</button><button class="quiet" id="undo2" type="button" disabled>Undo</button></div>
+<div id="bandcover" style="display:none"></div>
+<div id="bt"><h1 id="btitle"></h1><p class="by" id="bby"></p><p class="ser" id="bser"></p><textarea id="take" rows="1" maxlength="600" placeholder="In a line, what would you tell a friend?" aria-label="This book in a line"></textarea></div></div></div>
+<div class="in" id="cols"><aside id="side"></aside>
+<section id="journal" aria-label="Journal"><div id="write"><textarea class="prose" id="new" maxlength="60000" placeholder="Write a thought. Paste in a quote or a picture." aria-label="New thought"></textarea><div class="pics" id="newpics"></div>
+<div class="act"><button class="quiet" type="button" id="newq" aria-pressed="false">Quote</button><button class="quiet" type="button" id="newp">Add picture</button><button class="pill" type="button" id="done" disabled>Done</button></div></div>
+<div id="entries"></div></section></div>
+</div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+
+<dialog id="add" aria-labelledby="addh"><form id="addf"><h2 id="addh">Add a book</h2>
+<div><label class="f" for="a-title">Title</label><input class="field" id="a-title" required maxlength="300" autocomplete="off"></div>
+<div><label class="f" for="a-author">Author</label><input class="field" id="a-author" maxlength="200" autocomplete="off"></div>
+<fieldset><legend>Format</legend><div class="chips" id="a-formats"></div></fieldset>
+<fieldset><legend>Where are you with it?</legend><div class="chips" id="a-status"></div></fieldset>
+<p class="sub">Only the title is needed. Ask Claude to fill in the cover and pages.</p>
+<div class="foot"><button class="quiet" type="button" data-close>Cancel</button><button class="pill">Add book</button></div><div id="rw" hidden><span>Finished or started something on Kindle or Audible?</span><button class="quiet" type="button" id="rwgo">Check Readwise</button></div></form></dialog>
+<dialog id="fmt" aria-labelledby="fmth"><div><h2 id="fmth">How did you read these?</h2><p class="sub">Pick more than one if you switched between them.</p><div id="fmtlist"></div><div class="foot"><span></span><button class="pill" type="button" data-close>Done</button></div></div></dialog>
+<dialog id="bin" aria-labelledby="binh"><div><h2 id="binh">Removed</h2><p class="sub">Nothing is ever erased. Put anything back.</p><div id="gone"></div><div class="foot"><span></span><button class="pill" type="button" data-close>Done</button></div></div></dialog>
+<dialog id="show" aria-label="Picture"><img alt="Picture from your journal"></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+
+<script>
+{
+const F={ebook:"E-book",audio:"Audio",print:"Print"},S={reading:"Reading now",finished:"Finished",stopped:"Set aside"};
+const M=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),p2=n=>String(n).padStart(2,"0");
+const isId=s=>/^[A-Za-z0-9_-]{4,120}$/.test(s),isDay=s=>/^(19|20)\d\d-\d\d-\d\d$/.test(s),isDate=s=>/^(19|20)\d\d(-\d\d(-\d\d)?)?$/.test(s);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
+const uid=k=>k+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+// A date can be a day, a month or a year. It is shown only as precisely as it is known.
+const nice=s=>{if(!s)return"";const[y,m,d]=s.split("-");return m?(d?M[m-1].slice(0,3)+" "+ +d+", "+y:M[m-1]+" "+y):y};
+const books=new Map(),entries=new Map(),pending=new Map(),busy=new Set(),undo=[];
+const box={books,entries};
+let db=null,assets=null,got={},ready=false,readOnly=false,failed=false,tab="",year="",find="",cur="",stale=false,toastT,picker=null,uploads=0;
+let dr=null;           // the thought being written
+let saveT=0,field=null; // the entry or line being edited, with how it was before
+
+const str=(v,n)=>String(v==null?"":v).slice(0,n);
+const pic=v=>v&&isId(v.id)?{id:v.id,w:+v.w||0,h:+v.h||0}:null;
+const clean={
+ books:b=>({title:str(b.title,300)||"Untitled",author:str(b.author,300),series:str(b.series,200),formats:Object.keys(F).filter(k=>Array.isArray(b.formats)&&b.formats.includes(k)),pages:Math.max(0,Math.round(+b.pages)||0),minutes:Math.max(0,Math.round(+b.minutes)||0),started:isDate(b.started)?b.started:"",finished:isDate(b.finished)?b.finished:"",status:S[b.status]?b.status:"finished",times:Math.max(1,+b.times||1),take:str(b.take,600),storygraph:str(b.storygraph,8),cover:isId(b.cover)?b.cover:"",tint:/^#[0-9a-f]{6}$/i.test(b.tint)?b.tint:"#3d4652",source:str(b.source,40),shelf:/^20\d\d$/.test(b.shelf)?b.shelf:"",removed:!!b.removed}),
+ entries:e=>({book:str(e.book,120),kind:e.kind==="quote"?"quote":"thought",text:str(e.text,60000),pics:(Array.isArray(e.pics)?e.pics:[]).map(pic).filter(Boolean),gone:(Array.isArray(e.gone)?e.gone:[]).map(pic).filter(Boolean),at:str(e.at,40),removed:!!e.removed})};
+const split=p=>{const i=p.indexOf("/");return[p.slice(0,i),p.slice(i+1)]};
+const val=p=>{const[k,i]=split(p);return box[k].get(i)};
+
+// Saving. Only the fields that changed are written, so another device's changes to the rest survive.
+// One write at a time per item, retried until it lands, and kept in this browser until it does.
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const diff=(o,v)=>{const d={};for(const k in v)if(!o||!same(o[k],v[k]))d[k]=v[k];return d};
+const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,o[k]]));
+const stored=new Set(),known=new Map(),server=new Map(),copies=new Map(),BK="reading-log:"+uid("s");
+const sent=new Map(),main=p=>p.startsWith("books/")?"take":"text";
+let kept="";try{localStorage.setItem("reading-log-try","1");kept=localStorage.getItem("reading-log-seen")?"yes":"new";localStorage.setItem("reading-log-seen","1");localStorage.removeItem("reading-log-try")}catch(e){}
+// A second version of some writing becomes its own thought. A longer or shorter form of one already set apart updates that one.
+function apart(p,text,gone){if(!text.trim())return;const b=p.startsWith("books/"),o=val(p)||{},c=copies.get(p),x=c&&entries.get(c);
+ if([...entries].some(([i,e])=>"entries/"+i!==p&&e.book===(b?split(p)[1]:o.book)&&!e.removed&&e.text===text))return;
+ const again=x&&x.removed===!!gone&&(x.text.includes(text)||text.includes(x.text));if(again&&x.text.includes(text))return;const id=again?c:uid("t");copies.set(p,id);
+ put("entries/"+id,{book:b?split(p)[1]:o.book,kind:o.kind,text,pics:[],gone:[],at:again?x.at:b?new Date().toISOString():o.at,removed:!!gone})}
+const know=(p,t)=>{if(!known.has(p))known.set(p,new Set());known.get(p).add(t)};
+function state(){const n=pending.size;let t="",bad=false;
+ if(readOnly)t="View only";else if(!ready)return;
+ else if(failed){bad=true;t=kept?"Not saved yet, trying again":"Not saved yet. Keep this page open"}
+ else t=uploads?"Adding picture…":n?"Saving…":"Saved";
+ for(const i of["state","state2"]){$(i).textContent=t;$(i).title=kept==="yes"?"Unsaved writing is also kept in this browser":"";$(i).className=(i==="state2"?"st":"")+(bad?" bad":"")}
+ $("undo").disabled=$("undo2").disabled=!undo.length}
+async function push(p){if(busy.has(p)||!pending.has(p)||!db)return;busy.add(p);const has=stored.has(p),d=has?pending.get(p):{...val(p)};let wait=0;
+ try{if(has)await db.doc(p).update(d);else await db.doc(p).set(d);stored.add(p);failed=false;
+  const left=Object.fromEntries(Object.entries(pending.get(p)||{}).filter(([k,v])=>!same(v,d[k])));
+  if(Object.keys(left).length)pending.set(p,left);else pending.delete(p)}
+ catch(e){failed=true;wait=4000;if(has&&e&&e.code==="invalid_argument")stored.delete(p)}
+ busy.delete(p);backup();state();if(pending.has(p))setTimeout(push,wait,p)}
+function put(p,v){const[k,i]=split(p);v=clean[k](v);const d=diff(val(p),v);if(!Object.keys(d).length)return;
+ box[k].set(i,v);know(p,v[main(p)]);if(main(p)in d)sent.set(p,Date.now());pending.set(p,{...pending.get(p),...d});backup();state();push(p)}
+function backup(){try{const o={},add=(p,d)=>o[p]={d:{...(o[p]||{}).d,...d},b:server.get(p)};
+ for(const[p,d]of pending)add(p,stored.has(p)?d:val(p));
+ if(field&&field.next&&(field.key!=="text"||field.next.text.trim()))add(field.p,field.next);
+ if(dr&&dr.id&&dr.text.trim()&&dr.text!==dr.base)add("entries/"+dr.id,{book:dr.book,kind:dr.kind,text:dr.text,pics:dr.pics,at:dr.at,removed:false});
+ Object.keys(o).length?localStorage.setItem(BK,JSON.stringify(o)):localStorage.removeItem(BK)}catch(e){}}
+// Anything a closed or reloaded page had not finished saving comes back here.
+function recover(){let n=0;try{for(const k of Object.keys(localStorage)){if(!k.startsWith("reading-log:")||k===BK)continue;const o=JSON.parse(localStorage.getItem(k));
+  for(const p in o){const[c,i]=split(p),{d,b}=o[p]||{};if(!box[c]||!isId(i)||!d)continue;const v=val(p),m=main(p),w={...d};
+   if(v)for(const f in d){if(same(v[f],d[f])||(b&&same(v[f],b[f])))continue;
+    if(f===m&&v[f]&&String(d[f]).startsWith(v[f]))continue;
+    // It changed elsewhere since: the newer one stays, and unsaved writing is kept beside it.
+    if(f===m)apart(p,String(d[f]),false),n++;else if(f==="pics"){w.pics=[...v.pics,...d.pics.filter(x=>x&&!v.pics.some(g=>g.id===x.id))];continue}
+    delete w[f]}
+   if(Object.keys(diff(v,clean[c]({...v,...w}))).length){put(p,{...v,...w});n++}}
+  localStorage.removeItem(k)}}catch(e){}
+ if(n)toast("Brought back writing that hadn't finished saving",true)}
+function note(list){undo.push(list);if(undo.length>100)undo.shift();state()}
+function step(p,v){const o=val(p),ks=Object.keys(diff(o,clean[split(p)[0]](v)));if(!ks.length)return;const w=clean[split(p)[0]](v);note([[p,pick(o,ks),pick(w,ks)]]);put(p,v)}
+function change(p,v,msg){step(p,v);render();if(msg)toast(msg)}
+// Undo takes back only what that step did. Pictures added since stay, and writing changed since is set aside in Removed.
+const less=(a,b)=>a.filter(x=>!b.some(y=>same(x,y)));
+function unstep(p,o,n){const v=val(p),w={...v};let aside=false;
+ for(const k in o){if(Array.isArray(o[k])){const back=less(o[k],n[k]),l=less(v[k],less(n[k],o[k]));for(const x of back)if(!l.some(y=>same(x,y)))l.splice(o[k].indexOf(x),0,x);w[k]=l}
+  else{if(k===main(p)&&v[k]!==n[k]&&v[k]!==o[k]){apart(p,v[k],true);aside=true}w[k]=o[k]}}
+ if(o.pics)w.gone=[...less(w.gone,w.pics),...less(less(v.pics,w.pics),w.gone)];
+ put(p,w);return aside}
+function revert(){flush();const u=undo.pop();if(!u)return;let b="",aside=false;$("toast").hidden=true;
+ for(const[p,o,n]of u){if(!val(p))continue;if(o)aside=unstep(p,o,n)||aside;else put(p,{...val(p),removed:true});const[k,i]=split(p);b=k==="books"?i:val(p).book;
+  if(dr&&dr.id&&p==="entries/"+dr.id){dr.pics=[...val(p).pics];draft();grow($("new"))}}
+ if(cur&&!(books.get(cur)&&!books.get(cur).removed))go("");render(true);
+ if(aside)toast("Undone. The newer version is in Removed",true);else if(b!==cur&&books.get(b))toast("Undone in "+books.get(b).title,true)}
+function toast(t,plain){$("toast").firstElementChild.textContent=t;$("toast").lastElementChild.hidden=!!plain;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,9000)}
+
+// Library
+const live=()=>[...books].filter(([,b])=>!b.removed);
+const thoughts=id=>[...entries].filter(([,e])=>e.book===id&&!e.removed).sort((a,b)=>a[1].at<b[1].at?1:-1);
+const cover=(b,tag="span",x="")=>`<${tag} class="cover" style="--c:${b.tint}" ${x}><b${b.cover?` aria-hidden="true"`:""}>${esc(b.title)}</b>${b.cover?`<img src="/_blob/${b.cover}" alt="" loading="lazy" decoding="async">`:""}</${tag}>`;
+// SETTING: the first year that gets its own shelf. Books finished before it go under Earlier.
+const FIRST="2026";
+const yr=b=>b.finished.slice(0,4);
+// A finished book with no date yet waits in the year it was marked finished.
+const shelfOf=b=>{const y=yr(b)||b.shelf;return b.status==="stopped"?"aside":y>=FIRST?y:"earlier"};
+const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').toLowerCase();
+function shelves(){const have=new Set(live().filter(([,b])=>b.status!=="reading").map(([,b])=>shelfOf(b)));
+ have.add(FIRST);const y=today().slice(0,4);if(y>FIRST)have.add(y);
+ return[...[...have].filter(k=>/^\d/.test(k)).sort().reverse(),...["earlier","aside"].filter(k=>have.has(k))]}
+const tname=k=>k==="earlier"?"Earlier":k==="aside"?"Set aside":k;
+function home(){
+ const all=live(),now=all.filter(([,b])=>b.status==="reading").sort((a,b)=>last(b[0])<last(a[0])?-1:last(b[0])>last(a[0])?1:a[1].title.localeCompare(b[1].title));
+ $("now").hidden=!now.length;
+ $("nowlist").innerHTML=now.map(([i,b])=>{const t=thoughts(i).find(([,e])=>e.text.trim());return`<div class="now">${cover(b,"button",`type="button" data-go="${esc(i)}" aria-label="Open ${esc(b.title)}"`)}<div><h3><button type="button" data-go="${esc(i)}">${esc(b.title)}</button></h3><p>${esc(b.author)}</p>${t?`<p class="said">${esc(t[1].text)}</p>`:""}<button class="pill" type="button" data-go="${esc(i)}" data-write="1">Write a thought</button></div></div>`}).join("");
+ const tabs=shelves();if(!tabs.includes(tab))tab=tabs.find(k=>all.some(([,b])=>b.status!=="reading"&&shelfOf(b)===k))||tabs[0];
+ $("tabs").innerHTML=tabs.map(k=>`<button type="button" data-tab="${k}" aria-pressed="${!find&&k===tab}">${tname(k)}</button>`).join("");
+ const q=fold(find).trim(),ws=q.split(/\s+/);let list=q?all.filter(([i,b])=>{const h=fold([b.title,b.author,b.series,b.take,...thoughts(i).map(([,e])=>e.text)].join(" "));return ws.every(w=>h.includes(w))}):all.filter(([,b])=>b.status!=="reading"&&shelfOf(b)===tab);
+ // Earlier can be narrowed to one year, which then groups by month like the current year does.
+ const ys=tab==="earlier"&&!q?[...new Set(list.map(([,b])=>yr(b)))].sort().reverse():[];if(!q&&!ys.includes(year==="none"?"":year))year="";
+ $("years").hidden=ys.length<2;$("years").firstElementChild.innerHTML=[["","All"],...ys.map(y=>y?[y,y]:["none","No date"])].map(([k,l])=>`<button type="button" data-year="${k}" aria-pressed="${k===year}">${l}</button>`).join("");
+ if(ys.length&&year)list=list.filter(([,b])=>(yr(b)||"none")===year);
+ list.sort((a,b)=>a[1].finished===b[1].finished?a[1].title.localeCompare(b[1].title):a[1].finished<b[1].finished?1:-1);
+ let head="";
+ $("wall").innerHTML=list.length?list.map(([i,b])=>{const f=b.finished,g=q?"":tab==="aside"?"":tab==="earlier"&&!year?(yr(b)||"No date"):tab==="earlier"&&year==="none"?"":f.length>4?M[+f.slice(5,7)-1]:f?"Sometime":"No date yet",m=g===head?"":g;head=g;const n=thoughts(i).length;
+  return`<button type="button" class="book" data-go="${esc(i)}"><span class="m"${q||tab==="aside"||tab==="earlier"&&year==="none"?" hidden":""}>${m}</span>${cover(b)}<strong>${esc(b.title)}</strong><small>${esc(b.author)}</small>${size(b)?`<small>${size(b)}</small>`:""}${when(b)?`<small>${when(b)}</small>`:""}${n?`<small class="n">${n===1?"1 thought":n+" thoughts"}</small>`:""}</button>`}).join(""):`<p class="empty">${!ready?"":q?"Nothing matches that.":/^\d/.test(tab)?"The first book you finish in "+tab+" goes here.":"Nothing here yet."}</p>`;
+ const need=unset();$("ask").hidden=!need.length||!!q||tab==="earlier"||tab==="aside"||readOnly;
+ $("ask").firstElementChild.textContent=need.length===1?"One book is missing its format.":need.length+" books are missing their format."}
+const size=b=>[b.formats.map(k=>F[k]).join(" and "),b.pages&&!(b.formats.length===1&&b.formats[0]==="audio"&&b.minutes)?b.pages+" pages":b.minutes?+(b.minutes/60).toFixed(1)+" hours":""].filter(Boolean).join(", ");
+const when=b=>b.status==="stopped"||!b.finished?"":(b.started?nice(b.started)+" to ":"")+nice(b.finished);
+const last=i=>{const t=thoughts(i)[0];return t?t[1].at:""};
+const unset=()=>live().filter(([,b])=>!b.formats.length&&(b.status==="reading"||shelfOf(b)>=FIRST&&/^\d/.test(shelfOf(b)))).sort((a,b)=>a[1].finished<b[1].finished?1:-1);
+const chips=(o,on,k)=>Object.entries(o).map(([v,l])=>`<button type="button" data-${k}="${v}" aria-pressed="${on.includes(v)}">${l}</button>`).join("");
+
+// One book
+function grow(t){t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}
+const pics=(l,own)=>l.map((v,n)=>`<div class="pic"><button type="button" data-show="${v.id}" aria-label="See picture full size"><img src="/_blob/${v.id}" alt="Picture ${n+1}"${v.w?` width="${v.w}" height="${v.h}"`:""}></button>${readOnly?"":`<button class="x" type="button" data-unpic="${n}" data-own="${esc(own)}" aria-label="Remove picture ${n+1}">×</button>`}</div>`).join("");
+const links=t=>[...new Set((t.match(/https:\/\/[^\s<>"')\]]+/g)||[]).map(u=>u.replace(/[.,;:!?]+$/,"")))].slice(0,20);
+// Redrawing keeps the keyboard where it was.
+const keyOf=e=>e.id?"#"+e.id:[...e.attributes].filter(a=>a.name.startsWith("data-")).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join("");
+function hold(el,fn){const a=document.activeElement,k=el.contains(a)&&a!==el?keyOf(a):null;fn();if(k!==null&&!document.contains(a)){const n=(k&&el.querySelector(k))||el.querySelector("button");if(n)n.focus({preventScroll:true})}}
+function page(){const b=books.get(cur);if(!b)return;
+ document.documentElement.style.setProperty("--tint",b.tint);
+ $("btitle").textContent=b.title;$("bby").textContent=b.author;$("bser").textContent=b.series;$("bser").hidden=!b.series;
+ if(document.activeElement!==$("take"))$("take").value=b.take;
+ $("bandcover").innerHTML=cover(b);
+ const open=$("more")&&$("more").open;
+ hold($("side"),()=>$("side").innerHTML=cover(b,"div")+`<div id="facts"><fieldset><legend>Where you are</legend><div class="chips">${chips(S,[b.status],"status")}</div></fieldset>
+ <fieldset><legend>Format</legend><div class="chips">${chips(F,b.formats,"format")}</div></fieldset>
+ <div class="two"><div><label class="f" for="f-pages">Pages</label><input class="field" id="f-pages" data-f="pages" type="number" min="0" max="20000" inputmode="numeric" value="${b.pages||""}"></div>
+ <div${b.formats.includes("audio")?"":" hidden"}><label class="f" for="f-hours">Hours</label><input class="field" id="f-hours" data-f="hours" type="number" min="0" max="500" step="0.1" inputmode="decimal" value="${b.minutes?+(b.minutes/60).toFixed(1):""}"></div></div>
+ ${date("started","Started",b)}${b.status==="reading"?"":date("finished",b.status==="stopped"?"Stopped":"Finished",b)}
+ ${b.times>1?`<p class="hint">Read ${b.times===2?"twice":b.times+" times"}.</p>`:""}
+ <details id="more"${open?" open":""}><summary>Edit title, author or cover</summary><div>
+ <div><label class="f" for="f-title">Title</label><input class="field" id="f-title" data-f="title" maxlength="300" value="${esc(b.title)}"></div>
+ <div><label class="f" for="f-author">Author</label><input class="field" id="f-author" data-f="author" maxlength="300" value="${esc(b.author)}"></div>
+ <div><label class="f" for="f-series">Series</label><input class="field" id="f-series" data-f="series" maxlength="200" value="${esc(b.series)}"></div>
+ <button class="quiet" type="button" id="setcover">Choose a cover picture</button><button class="quiet" type="button" id="rmbook">Remove this book</button></div></details></div>`);
+ if(readOnly)for(const e of document.querySelectorAll("#facts button,#facts input,#take"))e.disabled=true;
+ $("write").hidden=readOnly;list();grow($("take"))}
+const date=(k,l,b)=>`<div><label class="f" for="f-${k}">${l}</label><input class="field" id="f-${k}" data-f="${k}" type="date" min="1900-01-01" max="2099-12-31" value="${isDay(b[k])?b[k]:""}">${b[k]&&!isDay(b[k])?`<p class="hint">Sometime in ${nice(b[k])}</p>`:""}${!b[k]&&(k==="finished"?b.status==="finished":b.status==="reading")&&!readOnly?`<button class="${k==="finished"?"pill":"quiet"}" type="button" data-today="${k}" style="${k==="finished"?"margin-top:8px":"margin-left:-12px"}">${l} today</button>`:""}</div>`;
+function list(){const t=thoughts(cur).filter(([i])=>!(dr&&dr.id===i));
+ hold($("entries"),()=>$("entries").innerHTML=t.map(([i,e])=>`<article class="entry${e.kind==="quote"?" quote":""}" data-e="${esc(i)}">${e.text||!e.pics.length?`<textarea class="prose" rows="1" maxlength="60000" aria-label="${e.kind==="quote"?"Quote":"Thought"} from ${stamp(e.at)}"${readOnly?" readonly":""}>${"\n"+esc(e.text)}</textarea>`:""}<div class="pics">${pics(e.pics,i)}</div><div class="links">${links(e.text).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace("https://","").slice(0,90))}</a>`).join("")}</div>
+ <div class="row"><time>${stamp(e.at)}</time>${readOnly?"":`<button class="quiet" type="button" data-kind="${esc(i)}">${e.kind==="quote"?"Make it a thought":"Make it a quote"}</button><button class="quiet" type="button" data-rm="${esc(i)}">Remove</button>`}</div></article>`).join("")||`<p id="none">Half-sentences count. Each thought is dated for you and saves as you type.</p>`);
+ for(const a of document.querySelectorAll("#entries .prose"))grow(a)}
+const stamp=s=>{const d=new Date(s);return isNaN(d)?"":M[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear()};
+
+// Writing a new thought. It exists from the first letter, so leaving never loses it.
+const blank=()=>({id:"",kind:"thought",text:"",base:"",full:"",pics:[],at:"",book:cur});
+const letgo=()=>{dr.id=dr.at=dr.base=dr.full="";dr.pics=[]};
+const born=()=>{if(!dr.id){dr.id=uid("t");dr.at=new Date().toISOString()}};
+function draft(){$("write").classList.toggle("quote",dr.kind==="quote");$("newq").setAttribute("aria-pressed",dr.kind==="quote");$("newpics").innerHTML=pics(dr.pics,"new");$("done").disabled=!dr.text.trim()&&!dr.pics.length}
+function keep(){clearTimeout(saveT);saveT=0;if(!dr)return;const has=dr.text.trim()||dr.pics.length;if(!dr.id&&!has)return;born();
+ const p="entries/"+dr.id,o=val(p);
+ // Emptied: what it last said waits in Removed.
+ if(!has){if(o&&!o.removed)put(p,{...o,text:dr.full||o.text,removed:true});letgo();backup();return}
+ // Words cleared from a thought that keeps its picture wait in Removed too.
+ if(o&&!dr.text.trim()&&o.text.trim()){put("entries/"+uid("t"),{...o,text:dr.full||o.text,pics:[],gone:[],removed:true});dr.full=""}
+ if(o&&dr.text===dr.base&&dr.kind===o.kind&&same(dr.pics,o.pics))return;
+ put(p,{...o,book:dr.book,kind:dr.kind,text:o&&dr.text===dr.base?o.text:dr.text,pics:dr.pics,at:dr.at,removed:false});dr.base=dr.text;backup()}
+function finish(){keep();if(dr&&dr.id&&val("entries/"+dr.id)&&!val("entries/"+dr.id).removed)note([["entries/"+dr.id,null]]);dr=blank();$("new").value="";$("new").style.height="";draft()}
+// An edit to something already there: saved as typed, one undo step per visit.
+function editing(p,key){if(field&&field.p!==p)settle();if(!field)field={p,key,before:val(p)[key],next:null}}
+function settle(){if(!field)return;const f=field,o=val(f.p),v={...o,...f.next};field=null;clearTimeout(f.t);
+ if(f.key==="text"&&!v.text.trim()&&f.before.trim()){
+  if(v.pics.length){put("entries/"+uid("t"),{...o,text:f.before,pics:[],gone:[],removed:true});put(f.p,v);note([[f.p,{text:f.before},{text:v.text}]])}
+  else{put(f.p,{...o,text:f.before,removed:true});note([[f.p,{text:f.before,removed:false},{text:f.before,removed:true}]]);toast("Removed from your journal")}
+  setTimeout(render,0)}
+ else{put(f.p,v);if(v[f.key]!==f.before)note([[f.p,{[f.key]:f.before},{[f.key]:v[f.key]}]])}
+ backup()}
+function later(v){field.next=v;backup();clearTimeout(field.t);if(field.key==="text"&&!v.text.trim())return;field.t=setTimeout(()=>{if(field&&field.next){const n=field.next;field.next=null;put(field.p,{...val(field.p),...n})}},400)}
+// Switching away with an entry emptied but still open decides nothing yet: the original stays until you move on.
+function flush(away){if(!(away===true&&field&&field.key==="text"&&field.next&&!field.next.text.trim()))settle();if(dr)keep()}
+
+// Pictures: shrunk to a sensible size, uploaded, then attached.
+async function shrink(f,max){const b=await createImageBitmap(f,{imageOrientation:"from-image"}),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+ const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.88));return{blob,w:c.width,h:c.height,c}}
+async function upload(f,max=1800){const s=await shrink(f,max),r=await assets.upload(s.blob);return{...s,id:r.id}}
+async function addPics(files){files=[...files].filter(f=>f.type.startsWith("image/"));if(!files.length||readOnly)return;
+ if(!assets)return toast("Pictures can't be added in this view. Open the page on claude.ai.",true);
+ const mine=dr,wait=document.createElement("div");wait.className="pic wait";wait.textContent=files.length>1?"Adding pictures…":"Adding picture…";$("newpics").append(wait);uploads++;state();
+ for(const f of files)try{const u=await upload(f),v={id:u.id,w:u.w,h:u.h};
+   if(dr===mine){dr.pics.push(v);keep()}
+   else{if(!mine.id)mine.id=uid("t");const p="entries/"+mine.id,o=val(p)||{book:mine.book,kind:mine.kind,text:mine.text,pics:[],at:new Date().toISOString()};put(p,{...o,pics:[...o.pics,v],removed:false})}}
+  catch(e){toast("That picture didn't upload. Try it again.",true)}
+ uploads--;state();if(dr===mine)draft();else render()}
+function tintOf(c){const x=c.getContext("2d").getImageData(0,0,c.width,c.height).data,st=Math.max(4,Math.floor(x.length/16000)*4),B={};
+ for(let i=0;i<x.length;i+=st){const r=x[i],g=x[i+1],b=x[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo;let h=0;if(d)h=hi===r?((g-b)/d+6)%6:hi===g?(b-r)/d+2:(r-g)/d+4;const k=Math.floor(h*3),o=B[k]||(B[k]=[0,0,0,0,0]);o[0]+=d+.1;o[1]+=r;o[2]+=g;o[3]+=b;o[4]++}
+ const o=Object.values(B).sort((a,b)=>b[0]-a[0])[0];let v=[1,2,3].map(i=>o[i]/o[4]);
+ const L=v=>{const f=v.map(q=>(q/=255)<=.03928?q/12.92:((q+.055)/1.055)**2.4);return .2126*f[0]+.7152*f[1]+.0722*f[2]};
+ while(1.05/(L(v)+.05)<8)v=v.map(q=>q*.94);return"#"+v.map(q=>p2(Math.round(q).toString(16))).join("")}
+
+// Moving around
+function go(id,write){flush();if(cur)finish();cur=id;const h=id||"";if(location.hash.slice(1)!==h){if(h)location.hash=h;else history.length>1&&cameIn?history.back():(location.hash="")}show(write)}
+let cameIn=false,homeY=0,lastId="",down=false;
+// A redraw between press and release would swallow the tap, so it waits.
+addEventListener("pointerdown",()=>{down=true},true);for(const n of["pointerup","pointercancel"])addEventListener(n,()=>{down=false;setTimeout(()=>{if(stale)render()},40)},true);
+function show(write){const b=cur&&books.get(cur),on=!!(b&&!b.removed);if(on)lastId=cur;if(cur&&!on&&ready)cur="";
+ if(on&&$("book").hidden)homeY=scrollY;
+ const was=$("book").hidden;$("home").hidden=on;$("book").hidden=!on;
+ if(on){dr=blank();draft();$("new").value="";$("new").style.height="";page();if(was)scrollTo(0,0);if(write&&!readOnly)$("new").focus()}
+ else{home();if(!was){scrollTo(0,homeY);const c=lastId&&document.querySelector(`#home [data-go="${CSS.escape(lastId)}"]`);if(c)c.focus({preventScroll:true})}}}
+function render(force){if(down&&!force){stale=true;return}const a=document.activeElement,typing=a&&/TEXTAREA|INPUT/.test(a.tagName)&&$("book").contains(a);
+ if(!$("book").hidden){if(typing&&!force&&a!==$("new")&&a!==$("take")){stale=true;return}stale=false;if(a===$("new")||a===$("take"))list();else page()}else{stale=false;hold($("home"),home)}state()}
+addEventListener("hashchange",()=>{const h=location.hash.slice(1),id=books.has(h)?h:"";if(id!==cur){flush();if(cur)finish();cur=id;show()}});
+
+addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const was=document.activeElement;if(was&&was!==t&&/TEXTAREA|INPUT/.test(was.tagName)&&t.closest("#facts,#entries"))was.blur();
+ const d=t.dataset,b=cur&&books.get(cur),p="books/"+cur;
+ if(d.go){cameIn=true;go(d.go,d.write)}
+ else if(d.tab){tab=d.tab;year="";find=$("find").value="";hold($("home"),home)}
+ else if("year"in d){year=d.year;hold($("home"),home)}
+ else if("close"in d)t.closest("dialog").close();
+ else if(t.closest("#a-formats"))t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")!=="true");
+ else if(t.closest("#a-status"))for(const c of $("a-status").children)c.setAttribute("aria-pressed",c===t);
+ else if(d.pick){const i=d.book,x=books.get(i),f=x.formats.includes(d.pick)?x.formats.filter(k=>k!==d.pick):[...x.formats,d.pick];change("books/"+i,{...x,formats:f});t.setAttribute("aria-pressed",f.includes(d.pick))}
+ else if(d.back){const v=val(d.back),x=d.pic&&v.gone.find(g=>g.id===d.pic);change(d.back,x?{...v,pics:[...v.pics,x],gone:v.gone.filter(g=>g!==x)}:{...v,removed:false});bin()}
+ else if(d.show){$("show").firstElementChild.src="/_blob/"+d.show;$("show").showModal()}
+ else if(!b||readOnly)return;
+ else if(d.status){settle();change(p,{...b,status:d.status,shelf:d.status==="finished"&&!b.finished?today().slice(0,4):b.shelf},d.status==="finished"&&!b.finished?"Marked finished. Add the date when you know it.":"")}
+ else if(d.format){settle();change(p,{...b,formats:b.formats.includes(d.format)?b.formats.filter(k=>k!==d.format):[...b.formats,d.format]})}
+ else if(d.today){settle();change(p,{...b,[d.today]:today()})}
+ else if(d.kind){settle();const v=val("entries/"+d.kind);change("entries/"+d.kind,{...v,kind:v.kind==="quote"?"thought":"quote"})}
+ else if(d.rm){settle();change("entries/"+d.rm,{...val("entries/"+d.rm),removed:true},"Removed from your journal")}
+ else if(d.unpic){settle();const own=d.own==="new";if(own)keep();const q="entries/"+(own?dr.id:d.own),v=val(q),x=v.pics[+d.unpic];if(!x)return;const l=v.pics.filter(g=>g!==x);
+  if(l.length||v.text.trim())step(q,{...v,pics:l,gone:[...v.gone,x]});else step(q,{...v,removed:true});
+  if(own){if(!l.length&&!dr.text.trim())letgo();else dr.pics=l;draft()}else render();toast("Picture removed")}
+ else if(t.id==="setcover")ask(async f=>{if(!f[0])return;if(!assets)return toast("Pictures can't be added in this view. Open the page on claude.ai.",true);const id=cur;uploads++;state();try{const u=await upload(f[0],700);change("books/"+id,{...books.get(id),cover:u.id,tint:tintOf(u.c)},"Cover changed")}catch(x){toast("That picture didn't upload. Try it again.",true)}uploads--;state()});
+ else if(t.id==="rmbook"){const i=cur;settle();go("");change("books/"+i,{...books.get(i),removed:true},"Book removed, with its journal")}});
+function ask(fn){picker=fn;$("file").value="";$("file").click()}
+$("file").onchange=()=>{if(picker)picker($("file").files);picker=null};
+$("back").onclick=()=>go("");
+$("undo").onclick=$("undo2").onclick=$("toast").lastElementChild.onclick=revert;
+$("find").oninput=()=>{find=$("find").value.trim();home()};
+$("toside").onclick=()=>$("side").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+$("new").oninput=()=>{dr.text=$("new").value;if(dr.text.trim()&&!dr.full.startsWith(dr.text))dr.full=dr.text;if(dr.text.trim())born();backup();grow($("new"));$("done").disabled=!dr.text.trim()&&!dr.pics.length;clearTimeout(saveT);saveT=setTimeout(keep,400)};
+$("newq").onclick=()=>{dr.kind=dr.kind==="quote"?"thought":"quote";draft();if(dr.id)keep();$("new").focus()};
+$("newp").onclick=()=>ask(addPics);
+$("done").onclick=()=>{finish();list();state()};
+$("new").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();$("done").click()}});
+addEventListener("paste",e=>{if($("book").hidden||readOnly||document.querySelector("dialog[open]"))return;const f=[...(e.clipboardData?e.clipboardData.files:[])].filter(f=>f.type.startsWith("image/"));if(f.length&&!(e.clipboardData.getData("text/plain")||"").trim()){e.preventDefault();addPics(f)}});
+addEventListener("dragover",e=>{if($("book").hidden||!e.dataTransfer||![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();$("write").classList.add("over")});
+addEventListener("dragleave",e=>{if(!e.relatedTarget)$("write").classList.remove("over")});
+addEventListener("drop",e=>{$("write").classList.remove("over");if($("book").hidden||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();addPics(e.dataTransfer.files)});
+$("take").oninput=()=>{const p="books/"+cur;editing(p,"take");grow($("take"));later({take:$("take").value.replace(/\n/g," ")})};
+$("take").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("take").blur()}});
+$("entries").addEventListener("input",e=>{const i=e.target.closest("[data-e]").dataset.e,p="entries/"+i;editing(p,"text");grow(e.target);later({text:e.target.value})});
+$("book").addEventListener("focusout",e=>{if(e.target.id==="new"){if(saveT)keep();return}
+ settle();setTimeout(()=>{const a=document.activeElement;if(stale&&!(a&&/TEXTAREA|INPUT/.test(a.tagName)))render()},150)});
+$("side").addEventListener("change",e=>{const f=e.target.dataset.f;if(!f)return;const b=books.get(cur),v=e.target.value,n={...b};if(e.target.type==="date"&&v&&!isDay(v))return;
+ if(f==="hours")n.minutes=Math.round((+v||0)*60);else if(f==="pages")n.pages=+v||0;else if(f==="title"){if(!v.trim()){e.target.value=b.title;return}n.title=v.trim()}else n[f]=v.trim();
+ step("books/"+cur,n);$("btitle").textContent=books.get(cur).title;$("bby").textContent=books.get(cur).author;$("bser").textContent=books.get(cur).series;$("bser").hidden=!books.get(cur).series;stale=true});
+addEventListener("keydown",e=>{const a=document.activeElement;if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key==="z"&&!(a&&/TEXTAREA|INPUT/.test(a.tagName))&&!document.querySelector("dialog[open]")){e.preventDefault();revert()}});
+$("show").onclick=()=>$("show").close();
+for(const d of document.querySelectorAll("dialog"))d.addEventListener("pointerdown",e=>{if(e.target!==d||d.id==="show")return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+// A picture that fails to load is tried again. A cover's title sits behind it, so it shows until the picture arrives.
+const again=i=>{if(i.isConnected)i.src=i.getAttribute("src")},missed=()=>document.querySelectorAll("img[data-miss]").forEach(again);
+addEventListener("error",e=>{const i=e.target;if(!i||i.tagName!=="IMG"||!(i.getAttribute("src")||"").startsWith("/_blob/"))return;const n=+i.dataset.miss||0;i.dataset.miss=n+1;
+ if(n<5)setTimeout(again,[800,2500,8000,20000,60000][n],i)},true);
+document.addEventListener("load",e=>{const i=e.target;if(i&&i.dataset)delete i.dataset.miss},true);
+addEventListener("online",missed);
+addEventListener("visibilitychange",()=>{if(document.hidden)flush(true);else missed()});addEventListener("pagehide",()=>flush(true));addEventListener("beforeunload",e=>{flush(true);if(uploads||(failed&&pending.size))e.preventDefault()});
+addEventListener("resize",()=>{if(!$("book").hidden)for(const a of document.querySelectorAll("#entries .prose,#take"))grow(a)});
+
+$("addb").onclick=()=>{$("addf").reset();$("a-formats").innerHTML=chips(F,["print"],"x");$("a-status").innerHTML=chips({reading:S.reading,finished:S.finished},["reading"],"x");$("add").showModal();$("a-title").focus()};
+$("addf").onsubmit=e=>{e.preventDefault();const t=$("a-title").value.trim();if(!t)return;const on=q=>[...document.querySelectorAll(q+" [aria-pressed=true]")].map(b=>b.dataset.x),st=on("#a-status")[0]||"reading",id=uid("b"),C=["#1f5a50","#5a2f4f","#2f4a75","#6b3a1f","#46502a","#6a2836"];
+ $("add").close();note([["books/"+id,null]]);put("books/"+id,{title:t,author:$("a-author").value.trim(),formats:on("#a-formats"),status:st,shelf:st==="finished"?today().slice(0,4):"",tint:C[t.length%C.length],source:"me"});cameIn=true;go(id)};
+$("askgo").onclick=()=>{$("fmtlist").innerHTML=unset().map(([i,b])=>`<div class="line">${cover(b)}<span>${esc(b.title)}</span><div class="chips">${Object.entries(F).map(([k,l])=>`<button type="button" data-pick="${k}" data-book="${esc(i)}" aria-pressed="false">${l}</button>`).join("")}</div></div>`).join("");$("fmt").showModal()};
+// Readwise is only read, and only when asked. New books are added and blanks filled in; anything already here stays as it is.
+const plain=t=>fold(String(t||"").replace(/\bformat:.*$/i,"").replace(/&/g,"and")).split(/[:(]/)[0].replace(/[^a-z0-9]/g,""),byline=x=>/^format:/i.test(x.author||"")?"":String(x.author||""),who=a=>fold(a).split(",").map(x=>x.trim().split(/\s+/).pop().replace(/[^a-z]/g,"")).filter(Boolean);
+const twin=x=>[...books].find(([,b])=>{const t=[x.title,x.product&&x.product.title,...(x.editions||[]).map(e=>e.title)].map(plain);return t.includes(plain(b.title))&&(!b.author||!byline(x)||who(byline(x)).some(a=>who(b.author).includes(a)))});
+function fold1(x,log){const day=v=>isDay(String(v||"").slice(0,10))?String(v).slice(0,10):"",end=day(x.finished_reading_at),st=day(x.started_reading_at),begun=st===end?"":st,done=x.status==="finished",
+  E=[x,...(x.editions||[])],f=[];if(E.some(e=>(e.kind||e.creation_origin)==="kindle"))f.push("ebook");if(E.some(e=>(e.kind||e.creation_origin)==="audible"&&(done&&e===x||e.progress>.05)))f.push("audio");
+ const t=twin(x);
+ if(!t){if(done&&!end)return;const p="books/"+uid("b"),C=["#1f5a50","#5a2f4f","#2f4a75","#6b3a1f","#46502a","#6a2836"];log.undo.push([p,null]);put(p,{title:x.title,author:byline(x),formats:f,pages:(x.product&&x.product.page_count)||0,started:begun,finished:done?end:"",status:done?"finished":"reading",tint:C[String(x.title).length%C.length],source:"readwise"});log.added.push(x.title);return}
+ const[i,b]=t,p="books/"+i,n={...b};if(b.removed)return;
+ if(b.status==="reading"&&done&&end){n.status="finished";n.finished=b.finished||end}
+ if(!b.started&&begun)n.started=begun;if(!b.finished&&n.status==="finished"&&end)n.finished=end;if(!b.formats.length&&f.length)n.formats=f;
+ const ks=Object.keys(diff(b,clean.books(n)));if(!ks.length)return;log.undo.push([p,pick(b,ks),pick(n,ks)]);put(p,n);log.filled++}
+let rw=null;
+$("rwgo").onclick=async()=>{const B=$("rwgo");B.disabled=true;B.textContent="Checking…";const log={undo:[],added:[],filled:0};let m="";
+ try{const get=async q=>{const v=(await rw.callTool("Readwise","books_list_books",{limit:100,include_fields:["editions"],...q},{cache:false})).payload;if(!v||!Array.isArray(v.results))throw{code:"shape"};return v.results};
+  const a=await get({status:"finished",order:"-finished_reading_at"}),c=await get({status:"currently_reading"});for(const x of[...a,...c])fold1(x,log);
+  const w=[];if(log.added.length)w.push("Added "+(log.added.length<3?log.added.join(" and "):log.added.length+" books"));if(log.filled)w.push((w.length?"filled in ":"Filled in ")+(log.filled===1?"one book":log.filled+" books"));m=w.length?w.join(", ")+".":"Nothing new on Readwise."}
+ catch(e){const k=e&&e.code;m=k==="needs_reauth"?"Readwise needs you to sign in again, in claude.ai Settings, Connectors.":k==="server_not_connected"||k==="server_not_found"?"Readwise isn't connected. Check claude.ai Settings, Connectors.":k==="approval_required"||k==="consent_required"||k==="not_in_manifest"?"Readwise wasn't allowed for this page, so nothing was checked.":"Readwise didn't answer. Try again in a minute."}
+ if(log.undo.length)note(log.undo);B.disabled=false;B.textContent="Check Readwise";$("add").close();render();toast(m,!log.undo.length)};
+function bin(){const alive=e=>books.get(e.book)&&!books.get(e.book).removed,ent=[...entries].filter(([,e])=>alive(e));
+ const g=[...[...books].filter(([,b])=>b.removed).map(([i,b])=>["books/"+i,b,b.title]),
+  ...ent.filter(([,e])=>e.removed&&(e.text.trim()||e.pics.length)).map(([i,e])=>["entries/"+i,e.text.trim()?books.get(e.book):{tint:"#3d4652",title:"",cover:e.pics[0].id},e.text.trim()||"Picture from "+books.get(e.book).title]),
+  ...ent.filter(([,e])=>!e.removed).flatMap(([i,e])=>e.gone.map(x=>["entries/"+i,{tint:"#3d4652",title:"",cover:x.id},"Picture from "+books.get(e.book).title,x.id]))];
+ $("gone").innerHTML=g.map(([p,b,t,x])=>`<div class="line">${cover(b)}<span>${esc(t.slice(0,300))}</span><button type="button" class="quiet" data-back="${esc(p)}"${x?` data-pic="${esc(x)}"`:""}>Put back</button></div>`).join("")||`<p class="sub" style="padding:18px 0">Nothing has been removed.</p>`}
+$("showbin").onclick=()=>{bin();$("bin").showModal()};
+
+const lost=t=>{for(const i of["state","state2"]){$(i).textContent=t;$(i).className="bad"}};
+// Something saved elsewhere arrives. Unsaved typing here is never replaced; if both changed the same thought, both are kept.
+function arrive(k,i,data,mineYet){const p=k+"/"+i,m=main(p),r=clean[k](data),d=pending.get(p)||{},f=field&&field.p===p&&field.key===m?field:null,mine=k==="entries"&&dr&&dr.id===i,o=val(p);stored.add(p);
+ const other=o&&!(known.get(p)&&known.get(p).has(r[m]));
+ if(other&&(m in d||(f&&f.next)||(mine&&dr.text!==dr.base))&&r[m].trim()){apart(p,r[m],false);toast("This was also edited somewhere else. Both versions are kept.",true)}
+ // Both saved in the same few seconds: the one written over waits in Removed.
+ if(other&&!(m in d)&&Date.now()-(sent.get(p)||0)<10000&&!r[m].includes(o[m]))apart(p,o[m],true);
+ // The page's own save coming back leaves the undo point alone; someone else's words move it.
+ if(other&&f&&!f.next&&!(m in d)){if(o[m]!==f.before)note([[p,{[m]:f.before},{[m]:o[m]}]]);f.before=r[m]}
+ know(p,r[m]);if(!mineYet)server.set(p,r);
+ const v={...r,...d};box[k].set(i,v);
+ if(mine&&!v.removed){if(dr.text===dr.base&&dr.text!==v.text){dr.text=dr.base=$("new").value=v.text;grow($("new"))}if(!same(dr.pics,v.pics)||dr.kind!==v.kind){dr.pics=[...v.pics];dr.kind=v.kind;draft()}}
+ const a=document.activeElement,key=p==="books/"+cur&&a===$("take")?"take":k==="entries"&&a&&a.matches&&a.matches(`[data-e="${CSS.escape(i)}"] .prose`)?"text":"";
+ if(key&&!(f&&f.next)&&a.value!==v[key]){a.value=v[key];grow(a)}}
+async function boot(){home();if(kept==="yes")$("kept").textContent=" Until it's saved, writing is also kept in this browser.";
+ db=window.claude&&window.claude.use?await window.claude.use("db"):null;
+ if(!db){readOnly=true;lost("Open this page on claude.ai, signed in, to use it");return}
+ window.claude.use("assets").then(a=>{assets=a});
+ const slow=setTimeout(()=>{if(!ready)lost("Can't reach your library yet, still trying")},10000);
+ const on=k=>db.collection(k).onSnapshot(s=>{const cached=s.metadata&&s.metadata.fromCache;if(cached&&!got[k]&&!s.docs.length)return;
+  const seen=new Set();for(const d of s.docs){seen.add(d.id);arrive(k,d.id,d.data(),!!(d.metadata&&d.metadata.hasPendingWrites))}
+  if(!cached){for(const i of[...box[k].keys()])if(!seen.has(i)&&!pending.has(k+"/"+i)&&!busy.has(k+"/"+i)){box[k].delete(i);stored.delete(k+"/"+i)}got[k]=true}
+  if(!ready&&got.books&&got.entries){ready=true;clearTimeout(slow);$("addb").disabled=readOnly;start()}
+  else if(ready)render();else home()},()=>{clearTimeout(slow);ready=false;readOnly=true;lost("Lost the connection. Reload to keep going")});
+ const u=await window.claude.use("user");if(u&&u.canEdit&&(await u.canEdit())===false){readOnly=true;$("addb").disabled=true}
+ on("books");on("entries");
+ window.claude.use("mcp").then(m=>{rw=m;$("rw").hidden=!m||readOnly},()=>{})}
+// After an update to the page, pick up the unfinished thought where it was.
+function start(){const h=window.claude.hot&&window.claude.hot.data,id=location.hash.slice(1)||(h&&h.cur)||"";if(!readOnly)recover();cur=books.has(id)?id:"";show();state();
+ if(h&&h.dr&&cur===h.dr.book&&(h.dr.text||h.dr.pics.length)){dr={...blank(),...h.dr};$("new").value=dr.text;draft();grow($("new"));keep();list()}
+ const hot=window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>{flush(true);return{cur,dr:dr&&{...dr}}})}
+boot();
+}
+</script></body></html>

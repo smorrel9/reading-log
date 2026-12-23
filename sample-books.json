@@ -1,0 +1,324 @@
+{
+ "books/sample01": {
+  "title": "Middlemarch",
+  "author": "George Eliot",
+  "series": "",
+  "formats": [
+   "print"
+  ],
+  "pages": 880,
+  "minutes": 0,
+  "started": "2026-12-01",
+  "finished": "",
+  "status": "reading",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#1f5a50",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample02": {
+  "title": "The Moonstone",
+  "author": "Wilkie Collins",
+  "series": "",
+  "formats": [
+   "audio"
+  ],
+  "pages": 528,
+  "minutes": 0,
+  "started": "2026-12-10",
+  "finished": "",
+  "status": "reading",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#5a2f4f",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample03": {
+  "title": "Frankenstein",
+  "author": "Mary Shelley",
+  "series": "",
+  "formats": [
+   "ebook"
+  ],
+  "pages": 280,
+  "minutes": 0,
+  "started": "2026-10-18",
+  "finished": "2026-10-31",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "Read it for the monster, stay for the arguments.",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#2f4a75",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample04": {
+  "title": "Jane Eyre",
+  "author": "Charlotte Brontë",
+  "series": "",
+  "formats": [
+   "print"
+  ],
+  "pages": 532,
+  "minutes": 0,
+  "started": "2026-11-02",
+  "finished": "2026-11-20",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#6a2836",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample05": {
+  "title": "The Time Machine",
+  "author": "H. G. Wells",
+  "series": "",
+  "formats": [
+   "ebook"
+  ],
+  "pages": 118,
+  "minutes": 0,
+  "started": "2026-11-22",
+  "finished": "2026-11-24",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#46502a",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample06": {
+  "title": "Dracula",
+  "author": "Bram Stoker",
+  "series": "",
+  "formats": [
+   "ebook",
+   "audio"
+  ],
+  "pages": 418,
+  "minutes": 0,
+  "started": "2026-10-01",
+  "finished": "2026-10-17",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#6b3a1f",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample07": {
+  "title": "Pride and Prejudice",
+  "author": "Jane Austen",
+  "series": "",
+  "formats": [
+   "print"
+  ],
+  "pages": 432,
+  "minutes": 0,
+  "started": "2026-08-03",
+  "finished": "2026-08-12",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#5a2f4f",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample08": {
+  "title": "The Secret Garden",
+  "author": "Frances Hodgson Burnett",
+  "series": "",
+  "formats": [
+   "print"
+  ],
+  "pages": 331,
+  "minutes": 0,
+  "started": "",
+  "finished": "2026-05",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#1f5a50",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample09": {
+  "title": "Little Women",
+  "author": "Louisa May Alcott",
+  "series": "",
+  "formats": [
+   "print"
+  ],
+  "pages": 449,
+  "minutes": 0,
+  "started": "",
+  "finished": "2025-12-24",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#6a2836",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample10": {
+  "title": "Wuthering Heights",
+  "author": "Emily Brontë",
+  "series": "",
+  "formats": [
+   "ebook"
+  ],
+  "pages": 416,
+  "minutes": 0,
+  "started": "2025-10-05",
+  "finished": "2025-10-19",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#2f4a75",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample11": {
+  "title": "The Call of the Wild",
+  "author": "Jack London",
+  "series": "",
+  "formats": [
+   "ebook"
+  ],
+  "pages": 172,
+  "minutes": 0,
+  "started": "",
+  "finished": "2025-07",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#6b3a1f",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample12": {
+  "title": "The Picture of Dorian Gray",
+  "author": "Oscar Wilde",
+  "series": "",
+  "formats": [
+   "ebook"
+  ],
+  "pages": 254,
+  "minutes": 0,
+  "started": "2024-03-02",
+  "finished": "2024-03-09",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#46502a",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample13": {
+  "title": "Treasure Island",
+  "author": "Robert Louis Stevenson",
+  "series": "",
+  "formats": [
+   "audio"
+  ],
+  "pages": 311,
+  "minutes": 0,
+  "started": "",
+  "finished": "",
+  "status": "finished",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#2f4a75",
+  "source": "sample",
+  "removed": false
+ },
+ "books/sample14": {
+  "title": "Moby-Dick",
+  "author": "Herman Melville",
+  "series": "",
+  "formats": [
+   "print"
+  ],
+  "pages": 635,
+  "minutes": 0,
+  "started": "",
+  "finished": "",
+  "status": "stopped",
+  "shelf": "",
+  "times": 1,
+  "take": "",
+  "storygraph": "",
+  "cover": "",
+  "tint": "#1f5a50",
+  "source": "sample",
+  "removed": false
+ },
+ "entries/sample-t1": {
+  "book": "sample03",
+  "kind": "thought",
+  "text": "The creature is the best reader in the book. He learns people from a stack of novels, then is surprised that real ones are worse.",
+  "pics": [],
+  "gone": [],
+  "at": "2026-10-25T20:10:00.000Z",
+  "removed": false
+ },
+ "entries/sample-t2": {
+  "book": "sample03",
+  "kind": "quote",
+  "text": "Beware; for I am fearless, and therefore powerful.",
+  "pics": [],
+  "gone": [],
+  "at": "2026-10-28T21:30:00.000Z",
+  "removed": false
+ },
+ "entries/sample-t3": {
+  "book": "sample01",
+  "kind": "thought",
+  "text": "Everyone in this town would be happier with one honest friend.",
+  "pics": [],
+  "gone": [],
+  "at": "2026-12-12T19:00:00.000Z",
+  "removed": false
+ }
+}
