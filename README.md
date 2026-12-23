@@ -51,6 +51,10 @@ Those files can hold a lot about you. Keep them on your computer and out of any 
 - Readwise is only read by the page, and only when you press the button.
 - Cover images aren't included here, because publishers own them.
 
+## Made by
+
+[Suzie Morrel](https://github.com/smorrel9) and [Claude](https://claude.com/claude-code). Suzie had the idea, made the calls and tested it on a real library. Claude wrote the code and the guides.
+
 ## License
 
 [MIT](LICENSE). Use it, change it, share it.
